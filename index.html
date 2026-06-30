@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品演示 | Portfolio</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --text-muted: #888;
+    --accent: #f0f0f0;
+    --highlight: #4d7cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 64px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  header .sub {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* Section title */
+  .section-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  /* Product grid */
+  .product-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  /* Product card */
+  .product {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .product:hover {
+    border-color: #444;
+  }
+
+  .product-header {
+    padding: 28px 32px 0;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .product-index {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    min-width: 20px;
+  }
+
+  .product-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .product-tag {
+    font-size: 11px;
+    color: var(--highlight);
+    background: rgba(77,124,255,0.1);
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  .product-desc {
+    padding: 12px 32px 24px;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 680px;
+  }
+
+  /* Video wrapper */
+  .video-wrap {
+    padding: 0 32px 32px;
+  }
+
+  .video-inner {
+    position: relative;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+    outline: none;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  footer a:hover { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .container { padding: 40px 16px 60px; }
+    header { margin-bottom: 40px; padding-bottom: 24px; }
+    header h1 { font-size: 22px; }
+    .product-header { padding: 20px 20px 0; flex-wrap: wrap; }
+    .product-desc { padding: 10px 20px 20px; }
+    .video-wrap { padding: 0 20px 20px; }
+    .product-tag { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>产品演示</h1>
+    <p class="sub">Bennet · 硬件与 AI 产品</p>
+  </header>
+
+  <p class="section-label">项目</p>
+
+  <div class="product-grid">
+
+    <!-- Meeting AI -->
+    <div class="product">
+      <div class="product-header">
+        <span class="product-index">01</span>
+        <h2 class="product-name">Meeting AI</h2>
+        <span class="product-tag">语音转写 · 智能摘要</span>
+      </div>
+      <p class="product-desc">
+        这是我 vibe coding 的第一个产品，一个会议纪要工具，主要开发工具用的是 Cursor。整个产品从后端到前端完全由我独立完成。
+      </p>
+      <div class="video-wrap">
+        <div class="video-inner">
+          <video controls playsinline preload="metadata" poster="">
+            <source src="Meeting AI.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI行业周报 -->
+    <div class="product">
+      <div class="product-header">
+        <span class="product-index">02</span>
+        <h2 class="product-name">AI 行业周报</h2>
+        <span class="product-tag">行业周报 · 框选提问</span>
+      </div>
+      <p class="product-desc">
+        这是我上周 vibe coding 的一个 AI 行业周报工具。它原来是我在 AI Agent 里写的一个 skill，后来发现自己有更多需求，就把它单独提取出来做成了产品。开发用的 AI 工具是 OpenHanako，同样完全由我独立完成。
+      </p>
+      <div class="video-wrap">
+        <div class="video-inner">
+          <video controls playsinline preload="metadata" poster="">
+            <source src="AI行业周报.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <!-- 伴星计划 -->
+    <div class="product">
+      <div class="product-header">
+        <span class="product-index">03</span>
+        <h2 class="product-name">伴星计划</h2>
+        <span class="product-tag">对话疗愈 · 轻量交互</span>
+      </div>
+      <p class="product-desc">
+        由我带队参加的创新创业比赛产品，是一个通过对话进行心理疗愈的硬件。想通过比较轻量的互动来缓解大学生的消极情绪。整个项目从前期的用户调研到硬件落地、网页搭建，基本都是我做的。
+      </p>
+      <div class="video-wrap">
+        <div class="video-inner">
+          <video controls playsinline preload="metadata" poster="">
+            <source src="伴星计划.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <!-- 音乐拍立得 -->
+    <div class="product">
+      <div class="product-header">
+        <span class="product-index">04</span>
+        <h2 class="product-name">音乐拍立得</h2>
+        <span class="product-tag">拍照成曲 · 端侧生成</span>
+      </div>
+      <p class="product-desc">
+        我和队伍一起参加小红书 AI Builder 黑客松的作品。它能够通过拍摄的照片和录入的文字，生成独一无二、只属于当下的音乐。我负责所有硬件部分的开发。做这个项目时没有扎实的用户调研，没有明确去解决某个具体问题——黑客松时间紧，大家的发心只是做点好玩的东西，去畅想 AI 可能给生活带来什么改变：比如音乐也可以像照片一样凝固当下的记忆。
+      </p>
+      <div class="video-wrap">
+        <div class="video-inner">
+          <video controls playsinline preload="metadata" poster="">
+            <source src="音乐拍立得.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>© 2026 Bennet</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
