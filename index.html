@@ -13,6 +13,7 @@
     --text-muted: #888;
     --accent: #f0f0f0;
     --highlight: #4d7cff;
+    --sidebar-w: 200px;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -25,46 +26,86 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 64px 24px 80px;
-  }
-
-  /* Header */
-  header {
-    margin-bottom: 64px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 32px;
-  }
-
-  header h1 {
-    font-size: 28px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--accent);
-    margin-bottom: 6px;
-  }
-
-  header .sub {
-    font-size: 14px;
-    color: var(--text-muted);
-  }
-
-  /* Section title */
-  .section-label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    margin-bottom: 24px;
-  }
-
-  /* Product grid */
-  .product-grid {
+  .layout {
     display: flex;
-    flex-direction: column;
-    gap: 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    padding: 64px 32px 40px 32px;
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar .site-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar .site-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+  }
+
+  .sidebar-group {
+    margin-bottom: 28px;
+  }
+
+  .sidebar-group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .sidebar-group a {
+    display: block;
+    font-size: 13px;
+    color: #999;
+    text-decoration: none;
+    padding: 3px 0;
+    transition: color 0.15s;
+    line-height: 1.5;
+  }
+
+  .sidebar-group a:hover {
+    color: var(--text);
+  }
+
+  /* ── Main Content ── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 64px 48px 80px;
+  }
+
+  /* Section block */
+  .section-block {
+    margin-bottom: 56px;
+  }
+
+  .section-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.01em;
   }
 
   /* Product card */
@@ -74,29 +115,22 @@
     border-radius: 10px;
     overflow: hidden;
     transition: border-color 0.2s;
+    margin-bottom: 32px;
   }
 
-  .product:hover {
-    border-color: #444;
-  }
+  .product:last-child { margin-bottom: 0; }
+
+  .product:hover { border-color: #444; }
 
   .product-header {
-    padding: 28px 32px 0;
+    padding: 24px 28px 0;
     display: flex;
     align-items: baseline;
-    gap: 12px;
-  }
-
-  .product-index {
-    font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    min-width: 20px;
+    gap: 10px;
   }
 
   .product-name {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--accent);
   }
@@ -111,24 +145,29 @@
   }
 
   .product-desc {
-    padding: 12px 32px 24px;
-    font-size: 14px;
+    padding: 10px 28px 20px;
+    font-size: 13.5px;
     color: var(--text-muted);
-    line-height: 1.7;
+    line-height: 1.72;
     max-width: 680px;
   }
 
-  /* Video wrapper */
-  .video-wrap {
-    padding: 0 32px 32px;
+  .media-wrap {
+    padding: 0 28px 28px;
   }
 
-  .video-inner {
+  .media-inner {
     position: relative;
     background: #000;
     border-radius: 6px;
     overflow: hidden;
     box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+
+  .media-inner img {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
   }
 
   video {
@@ -138,150 +177,221 @@
     outline: none;
   }
 
+  .download-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 16px;
+    background: rgba(77,124,255,0.12);
+    color: var(--highlight);
+    border: 1px solid rgba(77,124,255,0.2);
+    border-radius: 6px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .download-link:hover {
+    background: rgba(77,124,255,0.2);
+    border-color: rgba(77,124,255,0.4);
+  }
+
   /* Footer */
-  footer {
-    margin-top: 64px;
-    padding-top: 24px;
+  .main footer {
+    margin-top: 40px;
+    padding-top: 20px;
     border-top: 1px solid var(--border);
     font-size: 12px;
     color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
   }
-
-  footer a {
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  footer a:hover { color: var(--text); }
 
   /* Responsive */
-  @media (max-width: 640px) {
-    .container { padding: 40px 16px 60px; }
-    header { margin-bottom: 40px; padding-bottom: 24px; }
-    header h1 { font-size: 22px; }
-    .product-header { padding: 20px 20px 0; flex-wrap: wrap; }
-    .product-desc { padding: 10px 20px 20px; }
-    .video-wrap { padding: 0 20px 20px; }
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 32px 24px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .sidebar .site-title { margin-bottom: 0; }
+    .sidebar .site-sub { margin-bottom: 0; width: 100%; }
+    .sidebar-group { margin-bottom: 0; }
+    .main { padding: 32px 16px 60px; }
+    .product-header { padding: 18px 18px 0; flex-wrap: wrap; }
+    .product-desc { padding: 8px 18px 18px; }
+    .media-wrap { padding: 0 18px 18px; }
     .product-tag { margin-left: 0; }
   }
 </style>
 </head>
 <body>
 
-<div class="container">
+<div class="layout">
 
-  <header>
-    <h1>产品演示</h1>
-    <p class="sub">Bai Hejun · 硬件与 AI 产品</p>
-  </header>
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <nav class="sidebar">
+    <div class="site-title">Bai Hejun</div>
+    <div class="site-sub">产品演示</div>
 
-  <p class="section-label">项目</p>
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">AI 工具</div>
+      <a href="#skill">模拟用户测试 Skill</a>
+      <a href="#meeting">会议转录程序</a>
+      <a href="#weekly">AI 周报工具</a>
+    </div>
 
-  <div class="product-grid">
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">UX 设计</div>
+      <a href="#wellcee">Wellcee 个人资料优化</a>
+    </div>
 
-    <!-- Meeting AI -->
-    <div class="product">
-      <div class="product-header">
-        <span class="product-index">01</span>
-        <h2 class="product-name">Meeting AI</h2>
-        <span class="product-tag">语音转写 · 智能摘要</span>
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">AI 硬件产品</div>
+      <a href="#banxing">伴星计划</a>
+      <a href="#music">音乐拍立得</a>
+    </div>
+  </nav>
+
+  <!-- ═══════ MAIN CONTENT ═══════ -->
+  <div class="main">
+
+    <!-- ── AI 工具 ── -->
+    <div class="section-block">
+      <h2 class="section-heading">AI 工具</h2>
+
+      <!-- Skill -->
+      <div class="product" id="skill">
+        <div class="product-header">
+          <h3 class="product-name">模拟用户测试 Skill</h3>
+          <span class="product-tag">AI 模拟 · 用户视角</span>
+        </div>
+        <p class="product-desc">
+          设计师做方案时容易陷入自身视角，缺乏真实用户的反馈输入，而用户测试需要时间、经济和人力成本。基于这个痛点，提出「用 AI 模拟用户视角给设计师可用性建议」的方案。该 Skill 在腾讯 TT 创新大赛中晋级决赛并获得 Skill 新生奖。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <video controls playsinline preload="metadata">
+              <source src="skill.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
       </div>
-      <p class="product-desc">
-        这是我 vibe coding 的第一个产品，一个会议纪要工具，主要开发工具用的是 Cursor。整个产品从后端到前端完全由我独立完成。
-      </p>
-      <div class="video-wrap">
-        <div class="video-inner">
-          <video controls playsinline preload="metadata" poster="">
-            <source src="Meeting AI.mp4" type="video/mp4">
-          </video>
+
+      <!-- Meeting AI -->
+      <div class="product" id="meeting">
+        <div class="product-header">
+          <h3 class="product-name">会议转录程序</h3>
+          <span class="product-tag">语音转写 · 智能摘要</span>
+        </div>
+        <p class="product-desc">
+          这是我 vibe coding 的第一个产品，一个会议纪要工具，主要开发工具用的是 Cursor。整个产品从后端到前端完全由我独立完成。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <video controls playsinline preload="metadata">
+              <source src="Meeting AI.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI 周报 -->
+      <div class="product" id="weekly">
+        <div class="product-header">
+          <h3 class="product-name">AI 周报工具</h3>
+          <span class="product-tag">行业周报 · 框选提问</span>
+        </div>
+        <p class="product-desc">
+          这是我上周 vibe coding 的一个 AI 行业周报工具。它原来是我在 AI Agent 里写的一个 skill，后来发现自己有更多需求，就把它单独提取出来做成了产品。开发用的 AI 工具是 OpenHanako，同样完全由我独立完成。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <video controls playsinline preload="metadata">
+              <source src="AI行业周报.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- AI行业周报 -->
-    <div class="product">
-      <div class="product-header">
-        <span class="product-index">02</span>
-        <h2 class="product-name">AI 行业周报</h2>
-        <span class="product-tag">行业周报 · 框选提问</span>
-      </div>
-      <p class="product-desc">
-        这是我上周 vibe coding 的一个 AI 行业周报工具。它原来是我在 AI Agent 里写的一个 skill，后来发现自己有更多需求，就把它单独提取出来做成了产品。开发用的 AI 工具是 OpenHanako，同样完全由我独立完成。
-      </p>
-      <div class="video-wrap">
-        <div class="video-inner">
-          <video controls playsinline preload="metadata" poster="">
-            <source src="AI行业周报.mp4" type="video/mp4">
-          </video>
+    <!-- ── UX 设计 ── -->
+    <div class="section-block">
+      <h2 class="section-heading">UX 设计</h2>
+
+      <!-- Wellcee -->
+      <div class="product" id="wellcee">
+        <div class="product-header">
+          <h3 class="product-name">Wellcee 个人资料优化</h3>
+          <span class="product-tag">UX 设计 · AI 驱动</span>
+        </div>
+        <p class="product-desc">
+          Wellcee 个人资料完善流程优化方案。将传统表单重构为「创作一张个人名片」的体验：三步流程覆盖基础信息填写、AI 润色居住宣言、Emoji 视觉贴纸生成。降低填写门槛的同时，系统能真正理解用户的居住偏好与匹配需求。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <img src="wellcee-screenshot.png" alt="Wellcee 个人资料优化方案">
+          </div>
+          <a class="download-link" href="wellcee-card-demo.html" download>
+            ⬇ 下载体验 HTML 原型
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- 伴星计划 -->
-    <div class="product">
-      <div class="product-header">
-        <span class="product-index">03</span>
-        <h2 class="product-name">伴星计划</h2>
-        <span class="product-tag">对话疗愈 · 轻量交互</span>
+    <!-- ── AI 硬件产品 ── -->
+    <div class="section-block">
+      <h2 class="section-heading">AI 硬件产品</h2>
+
+      <!-- 伴星计划 -->
+      <div class="product" id="banxing">
+        <div class="product-header">
+          <h3 class="product-name">伴星计划</h3>
+          <span class="product-tag">对话疗愈 · 轻量交互</span>
+        </div>
+        <p class="product-desc">
+          由我带队参加的创新创业比赛产品，是一个通过对话进行心理疗愈的硬件。想通过比较轻量的互动来缓解大学生的消极情绪。整个项目从前期的用户调研到硬件落地、网页搭建，基本都是我做的。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <video controls playsinline preload="metadata">
+              <source src="伴星计划.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
       </div>
-      <p class="product-desc">
-        由我带队参加的创新创业比赛产品，是一个通过对话进行心理疗愈的硬件。想通过比较轻量的互动来缓解大学生的消极情绪。整个项目从前期的用户调研到硬件落地、网页搭建，基本都是我做的。
-      </p>
-      <div class="video-wrap">
-        <div class="video-inner">
-          <video controls playsinline preload="metadata" poster="">
-            <source src="伴星计划.mp4" type="video/mp4">
-          </video>
+
+      <!-- 音乐拍立得 -->
+      <div class="product" id="music">
+        <div class="product-header">
+          <h3 class="product-name">音乐拍立得</h3>
+          <span class="product-tag">拍照成曲 · 端侧生成</span>
+        </div>
+        <p class="product-desc">
+          我和队伍一起参加小红书 AI Builder 黑客松的作品。它能够通过拍摄的照片和录入的文字，生成独一无二、只属于当下的音乐。我负责所有硬件部分的开发。做这个项目时没有扎实的用户调研，没有明确去解决某个具体问题——黑客松时间紧，大家的发心只是做点好玩的东西，去畅想 AI 可能给生活带来什么改变：比如音乐也可以像照片一样凝固当下的记忆。
+        </p>
+        <div class="media-wrap">
+          <div class="media-inner">
+            <video controls playsinline preload="metadata">
+              <source src="音乐拍立得.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 音乐拍立得 -->
-    <div class="product">
-      <div class="product-header">
-        <span class="product-index">04</span>
-        <h2 class="product-name">音乐拍立得</h2>
-        <span class="product-tag">拍照成曲 · 端侧生成</span>
-      </div>
-      <p class="product-desc">
-        我和队伍一起参加小红书 AI Builder 黑客松的作品。它能够通过拍摄的照片和录入的文字，生成独一无二、只属于当下的音乐。我负责所有硬件部分的开发。做这个项目时没有扎实的用户调研，没有明确去解决某个具体问题——黑客松时间紧，大家的发心只是做点好玩的东西，去畅想 AI 可能给生活带来什么改变：比如音乐也可以像照片一样凝固当下的记忆。
-      </p>
-      <div class="video-wrap">
-        <div class="video-inner">
-          <video controls playsinline preload="metadata" poster="">
-            <source src="音乐拍立得.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-    </div>
-
-    <!-- Skill 可用性评估 -->
-    <div class="product">
-      <div class="product-header">
-        <span class="product-index">05</span>
-        <h2 class="product-name">模拟用户测试 Skill</h2>
-        <span class="product-tag">AI 模拟 · 用户视角</span>
-      </div>
-      <p class="product-desc">
-        设计师做方案时容易陷入自身视角，缺乏真实用户的反馈输入，而用户测试需要时间、经济和人力成本。基于这个痛点，提出「用 AI 模拟用户视角给设计师可用性建议」的方案。该 Skill 在腾讯 TT 创新大赛中晋级决赛并获得 Skill 新生奖。
-      </p>
-      <div class="video-wrap">
-        <div class="video-inner">
-          <video controls playsinline preload="metadata" poster="">
-            <source src="skill.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-    </div>
+    <footer>
+      <span>© 2026 Bai Hejun</span>
+    </footer>
 
   </div>
-
-  <footer>
-    <span>© 2026 Bennet</span>
-  </footer>
 
 </div>
 
