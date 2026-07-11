@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellcee Vibe Card · 个人名片生成 Demo</title>
+<style>
+  :root {
+    --teal: #5FA8A8;
+    --teal-dark: #4A8F8F;
+    --teal-light: #E8F4F4;
+    --teal-pale: #F3FAFA;
+    --white: #FFFFFF;
+    --text: #2C3E3E;
+    --text-light: #6B8A8A;
+    --card-bg: #FFFEF9;
+    --shadow: 0 4px 24px rgba(95,168,168,0.12);
+    --shadow-lg: 0 12px 48px rgba(95,168,168,0.18);
+    --radius: 16px;
+    --radius-sm: 8px;
+    --font-mono: 'Courier New', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(180deg, #F5F9F9 0%, #ECF3F3 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+
+  .container {
+    display: flex;
+    gap: 48px;
+    max-width: 1280px;
+    width: 100%;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ===== LEFT: Phone Frame ===== */
+  .phone-wrapper {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .phone-frame {
+    width: 392px;
+    height: 812px;
+    background: linear-gradient(135deg, #F5F5F5 0%, #E8E8E8 30%, #F0F0F0 50%, #E5E5E5 70%, #F2F2F2 100%);
+    border-radius: 44px;
+    padding: 10px;
+    position: relative;
+    box-shadow:
+      0 0 0 2px #D4D4D4,
+      0 0 0 5px #ECECEC,
+      0 0 0 6px #D0D0D0,
+      0 20px 50px rgba(0,0,0,0.18),
+      0 8px 24px rgba(0,0,0,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  /* Side buttons */
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 160px;
+    width: 3px;
+    height: 80px;
+    background: linear-gradient(180deg, #D8D8D8, #C8C8C8, #D8D8D8);
+    border-radius: 0 2px 2px 0;
+    z-index: 1;
+  }
+  .phone-frame::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 180px;
+    width: 3px;
+    height: 50px;
+    background: linear-gradient(180deg, #D8D8D8, #C8C8C8, #D8D8D8);
+    border-radius: 2px 0 0 2px;
+    z-index: 1;
+  }
+
+  .phone-notch {
+    width: 130px;
+    height: 32px;
+    background: #1C1C1E;
+    border-radius: 0 0 20px 20px;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+
+  /* Dynamic Island style camera dot */
+  .phone-notch::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #1A1A2E;
+    border-radius: 50%;
+    top: 50%;
+    right: 22px;
+    transform: translateY(-50%);
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--white);
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 28px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1C1C1E;
+    flex-shrink: 0;
+    letter-spacing: 0.2px;
+  }
+  .status-time { font-size: 13px; font-weight: 700; }
+  .status-icons { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+
+  /* App header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px 12px;
+    border-bottom: 1px solid #F0F3F3;
+    flex-shrink: 0;
+  }
+  .app-header .back { font-size: 18px; color: var(--teal); cursor: pointer; }
+  .app-header .title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .app-header .action { font-size: 13px; color: var(--teal); }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    padding: 10px 20px;
+    flex-shrink: 0;
+  }
+  .progress-steps {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .progress-step {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: #E8EEEE;
+    transition: background 0.4s;
+  }
+  .progress-step.active { background: var(--teal); }
+  .progress-step.done { background: var(--teal); }
+  .progress-label {
+    font-size: 10px;
+    color: var(--text-light);
+    text-align: center;
+    margin-top: 4px;
+    transition: color 0.3s;
+  }
+  .progress-label.active { color: var(--teal); font-weight: 600; }
+
+  /* Card area */
+  .card-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    perspective: 1200px;
+    min-height: 0;
+  }
+
+  .card-container {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1.667 / 1;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-container.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* Card Front - Teal base (#65B1B9), white geometric inset on left */
+  .card-front {
+    background: #65B1B9;
+    border: 1.5px solid #E8EEEE;
+    box-shadow: var(--shadow);
+    /* DO NOT set position - inherit position:absolute + inset:0 from .card-face */
+    overflow: hidden;
+  }
+
+  /* White quadrilateral: vertices (0,34%) (25%,0) (90%,100%) (0,100%) */
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #FFF;
+    clip-path: polygon(0% 34%, 25% 0%, 90% 100%, 0% 100%);
+    z-index: 0;
+  }
+
+  /* WellCee brand: relative x 0.84-0.965, y 0.04-0.095 => top:8px, right:12px */
+  .card-front .brand-tag {
+    position: absolute;
+    top: 4%;
+    right: 5%;
+    font-size: 8px;
+    font-weight: 700;
+    color: #FFF;
+    letter-spacing: 1.5px;
+    z-index: 2;
+  }
+
+  /* Avatar */
+  .card-front .avatar-circle {
+    position: absolute;
+    left: 25%;
+    top: 22%;
+    transform: translateX(-50%);
+    width: 17.6%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #DCDCDC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  /* Nickname */
+  .card-front .front-name {
+    position: absolute;
+    left: 25%;
+    top: 52%;
+    transform: translateX(-50%);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    z-index: 2;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .card-front .front-name .placeholder { color: #CCC; font-weight: 400; }
+
+  /* Meta */
+  .card-front .front-meta {
+    position: absolute;
+    left: 25%;
+    top: 66%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-light);
+    z-index: 2;
+    white-space: nowrap;
+  }
+
+  /* Bio */
+  .card-front .front-bio {
+    position: absolute;
+    left: 25%;
+    top: 75%;
+    transform: translateX(-50%);
+    max-width: 45%;
+    font-size: 8px;
+    color: #7A8A8A;
+    line-height: 1.5;
+    z-index: 2;
+    text-align: center;
+    white-space: normal;
+    word-break: break-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-front .front-bio.empty { color: #CCC; }
+
+  /* Card Back - Emoji Collage + Trait Rows */
+  .card-back {
+    background: var(--card-bg);
+    border: 1.5px solid #E8EEEE;
+    box-shadow: var(--shadow);
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .back-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px 4px;
+    flex-shrink: 0;
+  }
+  .back-top-bar .back-brand {
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 1.5px;
+  }
+  .back-top-bar .back-nickname {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .back-emoji-zone {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .back-emoji-el {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    animation: emojiPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    line-height: 1;
+  }
+  @keyframes emojiPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
+    100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  .back-trait-rows {
+    padding: 6px 10px 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    flex-shrink: 0;
+    border-top: 1px dotted #E8ECEC;
+  }
+
+  .back-trait-row {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 9px;
+    min-width: 0;
+  }
+  .back-trait-row .btr-emoji { font-size: 1.2em; flex-shrink: 0; }
+  .back-trait-row .btr-cat { font-weight: 700; color: var(--text); flex-shrink: 0; white-space: nowrap; }
+  .back-trait-row .btr-desc { color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Input area */
+  .input-area {
+    padding: 12px 20px 16px;
+    border-top: 1px solid #F0F3F3;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-area .step-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.3px;
+  }
+
+  .input-area .step-subtitle {
+    font-size: 10px;
+    color: var(--text-light);
+    margin-top: -4px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .input-row input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1.5px solid #E0E8E8;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.3s;
+    font-family: inherit;
+  }
+  .input-row input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(95,168,168,0.1);
+  }
+  .input-row input::placeholder { color: #C5D0D0; }
+
+  textarea.vibe-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #E0E8E8;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    outline: none;
+    resize: none;
+    height: 56px;
+    font-family: inherit;
+    line-height: 1.5;
+    transition: border-color 0.3s;
+  }
+  textarea.vibe-input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(95,168,168,0.1);
+  }
+  textarea.vibe-input::placeholder { color: #C5D0D0; }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--teal);
+    color: #FFF;
+  }
+  .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--teal-light);
+    color: var(--teal-dark);
+  }
+  .btn-secondary:hover { background: #D8ECEC; }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .keyword-bubbles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .keyword-bubble {
+    padding: 4px 10px;
+    border-radius: 14px;
+    background: #F5F8F8;
+    border: 1px solid #E5ECEC;
+    font-size: 10px;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .keyword-bubble:hover { border-color: var(--teal); color: var(--teal); }
+  .keyword-bubble.selected { background: var(--teal); color: #FFF; border-color: var(--teal); }
+
+  .tag-panel {
+    display: flex;
+    gap: 0;
+    border: 1.5px solid #E0E8E8;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 80px;
+  }
+  .tag-sidebar {
+    flex: 0 0 64px;
+    background: #F8FAFA;
+    border-right: 1.5px solid #E0E8E8;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+  }
+  .tag-cat {
+    font-size: 10px;
+    padding: 8px 6px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text-light);
+    transition: all 0.15s;
+    user-select: none;
+    border-left: 2px solid transparent;
+  }
+  .tag-cat:hover { background: #EEF4F4; color: var(--text); }
+  .tag-cat.active { background: #FFF; color: var(--teal); font-weight: 700; border-left-color: var(--teal); }
+  .tag-content {
+    flex: 1;
+    padding: 8px 10px;
+    display: flex;
+    align-items: flex-start;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag-group { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag-group.hidden { display: none; }
+
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  .preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 18px;
+    border: 1.5px solid #E5ECEC;
+    background: #FAFCFC;
+    font-size: 11px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .preset-chip:hover { border-color: var(--teal); background: var(--teal-pale); }
+  .preset-chip.selected { background: var(--teal); color: #FFF; border-color: var(--teal); }
+  .preset-emoji { font-size: 14px; }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .loading-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: dotPulse 1.2s ease-in-out infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* ===== RIGHT: Explanation Panel ===== */
+  .explanation-panel {
+    flex: 0 0 360px;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .explanation-panel h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .explanation-panel .subtitle {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-bottom: 28px;
+    letter-spacing: 0.3px;
+  }
+
+  .step-explain {
+    padding: 20px;
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    background: var(--white);
+    border: 1.5px solid #EEF2F2;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-explain.active {
+    border-color: var(--teal);
+    box-shadow: var(--shadow);
+    background: #FDFFFF;
+  }
+  .step-explain.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--teal);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .step-explain .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: #F0F5F5;
+    color: var(--text-light);
+    transition: all 0.4s;
+  }
+  .step-explain.active .step-num {
+    background: var(--teal);
+    color: #FFF;
+  }
+
+  .step-explain .step-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .step-explain .step-body {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.65;
+  }
+  .step-explain .step-body strong {
+    display: inline-block;
+    background: var(--teal-pale);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .step-explain .step-body .ai-label {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 10px;
+    font-weight: 600;
+    margin-right: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .data-flow {
+    padding: 16px 20px;
+    background: var(--teal-pale);
+    border-radius: var(--radius);
+    margin-top: 16px;
+  }
+  .data-flow h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal-dark);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .data-flow .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .data-flow .flow-arrow { color: var(--teal); font-weight: 700; }
+
+  @media (max-width: 960px) {
+    .container { flex-direction: column; align-items: center; gap: 24px; }
+    .explanation-panel { flex: 1 1 auto; max-width: 392px; position: static; }
+    .phone-frame { width: 330px; height: 680px; border-radius: 38px; }
+    .phone-screen { border-radius: 30px; }
+    .phone-notch { width: 105px; height: 24px; border-radius: 0 0 14px 14px; }
+    .card-container { max-width: 290px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== LEFT: Phone ===== -->
+  <div class="phone-wrapper">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" id="phoneScreen">
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <span style="font-size:13px;">●●●●○</span>
+            <svg width="15" height="11" viewBox="0 0 15 11" style="opacity:0.8;"><rect x="0" y="7" width="2.5" height="4" rx="0.5" fill="#1C1C1E"/><rect x="3.5" y="5" width="2.5" height="6" rx="0.5" fill="#1C1C1E"/><rect x="7" y="3" width="2.5" height="8" rx="0.5" fill="#1C1C1E"/><rect x="10.5" y="0" width="2.5" height="11" rx="0.5" fill="#1C1C1E"/></svg>
+            <span style="font-size:13px;">🔋</span>
+          </div>
+        </div>
+
+        <!-- App Header -->
+        <div class="app-header">
+          <span class="back">‹</span>
+          <span class="title">完善个人名片</span>
+          <span class="action"></span>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-bar-wrap">
+          <div class="progress-steps">
+            <div class="progress-step active" id="prog1"></div>
+            <div class="progress-step" id="prog2"></div>
+            <div class="progress-step" id="prog3"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:3px;">
+            <span class="progress-label active" id="progLabel1">你是谁</span>
+            <span class="progress-label" id="progLabel2">你的生活</span>
+            <span class="progress-label" id="progLabel3">生成名片</span>
+          </div>
+        </div>
+
+        <!-- Card -->
+        <div class="card-area">
+          <div class="card-container" id="cardContainer">
+            <!-- FRONT: Minimal geometric -->
+            <div class="card-face card-front" id="cardFront">
+              <div class="brand-tag">WellCee</div>
+              <div class="avatar-circle" id="avatarCircle"></div>
+              <div class="front-name" id="cardName"><span class="placeholder">你的昵称</span></div>
+              <div class="front-meta" id="cardMeta"><span class="placeholder">年龄 · 职业 · 地点</span></div>
+              <div class="front-bio empty" id="cardIntro">用一句话描述你理想的生活状态...</div>
+            </div>
+
+            <!-- BACK: Emoji collage + trait rows -->
+            <div class="card-face card-back" id="cardBack">
+              <div class="back-top-bar">
+                <span class="back-brand">WellCee</span>
+                <span class="back-nickname" id="bkNickname"></span>
+              </div>
+              <div class="back-emoji-zone" id="bkEmojiZone"></div>
+              <div class="back-trait-rows" id="bkTraits"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-area" id="inputArea">
+          <!-- Dynamically filled by JS -->
+        </div>
+
+        <!-- Bottom safe area -->
+        <div style="height:20px;flex-shrink:0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RIGHT: Explanation ===== -->
+  <div class="explanation-panel">
+    <h2>个人资料填写优化 <button id="btnApiToggle" style="font-size:10px;font-weight:400;padding:2px 8px;border:1px solid #E0E8E8;border-radius:4px;background:#FFF;cursor:pointer;vertical-align:middle;">⚙️ API</button></h2>
+    <div id="apiConfig" style="display:none;background:#F8FAFA;border:1.5px solid #E0E8E8;border-radius:8px;padding:8px;margin-bottom:12px;">
+      <select id="apiProvider" style="width:100%;padding:4px 8px;border:1.5px solid #E0E8E8;border-radius:4px;font-size:10px;margin-bottom:4px;">
+        <option value="openai">OpenAI</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="custom">自定义</option>
+      </select>
+      <input type="password" id="apiKey" placeholder="API Key" style="width:100%;padding:4px 8px;border:1.5px solid #E0E8E8;border-radius:4px;font-size:10px;margin-bottom:4px;">
+      <input type="text" id="apiEndpoint" placeholder="自定义 Endpoint（可选）" style="width:100%;padding:4px 8px;border:1.5px solid #E0E8E8;border-radius:4px;font-size:10px;margin-bottom:4px;">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-primary" id="btnApiSave" style="font-size:10px;padding:4px 14px;">保存</button>
+        <span id="apiStatus" style="font-size:9px;color:var(--text-light);"></span>
+      </div>
+    </div>
+    <p class="subtitle">让每个人用属于自己的方式，描绘理想的家</p>
+
+    <div class="step-explain active" id="explain1">
+      <div class="step-num">1</div>
+      <div class="step-heading">基础信息填写</div>
+      <div class="step-body">
+        <strong>创意化填写载体</strong><br>
+        以打造专属个人名片为核心形式，替代传统枯燥的表单填写，让信息补全过程更像创作个人专属标识，提升用户填写意愿。<br><br>
+        <strong>低决策成本设计</strong><br>
+        提供预设标签引导用户快速选择，同时保留自由输入空间，兼顾填写效率与个性化表达需求。
+      </div>
+    </div>
+
+    <div class="step-explain" id="explain2">
+      <div class="step-num">2</div>
+      <div class="step-heading">理想生活描述</div>
+      <div class="step-body">
+        <strong>场景化信息采集</strong><br>
+        以"聊聊理想居住状态"的轻松视角收集偏好，弱化表单属性，消解用户的填写抵触感。<br><br>
+        <strong>标签化匹配逻辑</strong><br>
+        六大居住维度标签底层对应房源与室友的匹配规则，降低用户表达门槛的同时，保障后续匹配精准度。<br><br>
+        <strong>AI 智能润色辅助</strong><br>
+        内置 AI 润色能力，可将零散关键词转化为有画面感的居住表达，大幅降低用户的文字撰写负担。
+      </div>
+    </div>
+
+    <div class="step-explain" id="explain3">
+      <div class="step-num">3</div>
+      <div class="step-heading">专属名片生成</div>
+      <div class="step-body">
+        <strong>AI 个性化定制</strong><br>
+        基于用户填写的全部居住偏好与生活习惯，AI 智能解析生成独有的名片视觉贴纸，彻底告别千篇一律的模板化输出。<br><br>
+        <strong>偏好可视化呈现</strong><br>
+        名片视觉元素与用户偏好深度联动——养宠对应软萌宠物元素、爱下厨适配烟火气标识、偏爱独处匹配静谧氛围视觉，直观传递个人居住人设。<br><br>
+        <strong>差异化身份符号</strong><br>
+        每张名片都是用户居住理念的具象化缩影，兼具辨识度与温度感，成为租房场景中专属的个人身份标识。
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================
+   Wellcee Vibe Card · 个人资料填写优化
+   作者：柏和君（应聘作品，禁止未授权使用）
+   ============================================ */
+// ===== State =====
+let currentStep = 1;
+let subStep = 0; // 0=welcome, 1=nickname, 2=age, 3=city, 4=profession, 5=done
+let cardFlipped = false;
+let cachedEmojiResults = null; // cache emoji layout to prevent re-randomizing on flip
+const userData = {
+  name: '', age: '', city: '', profession: '',
+  vibe: '', avatar: '', tags: []
+};
+
+// ===== Preset options =====
+const presets = {
+  nickname: [
+    { emoji: '', label: '深夜诗人' },
+    { emoji: '', label: '咖啡续命中' },
+    { emoji: '', label: '猫奴一号' },
+    { emoji: '', label: '野生设计师' },
+    { emoji: '', label: '躺平学大师' },
+    { emoji: '', label: '佛系青年' },
+    { emoji: '', label: '星际流浪者' },
+    { emoji: '', label: '泡面品鉴师' },
+    { emoji: '', label: '电子咸鱼' },
+    { emoji: '', label: '退役魔法少女' },
+    { emoji: '', label: '人间清醒' },
+    { emoji: '', label: '白日梦想家' },
+    { emoji: '', label: '野生段子手' },
+    { emoji: '', label: '社恐晚期' },
+    { emoji: '', label: '快乐小狗' },
+    { emoji: '', label: '反内卷第一人' },
+  ],
+  city: [
+    { emoji: '🌆', label: '上海' },
+    { emoji: '✨', label: '魔都' },
+    { emoji: '🏛️', label: '北京' },
+    { emoji: '🐼', label: '熊猫故乡' },
+    { emoji: '🌶️', label: '长沙' },
+    { emoji: '🏮', label: '羊城' },
+    { emoji: '🌺', label: '杭州' },
+    { emoji: '🌊', label: '深圳' },
+    { emoji: '⛵', label: '鹭岛' },
+    { emoji: '🏔️', label: '云漂' },
+    { emoji: '🌉', label: '8D魔幻城' },
+    { emoji: '🍜', label: '螺蛳粉之乡' },
+    { emoji: '🦞', label: '龙虾之都' },
+    { emoji: '🔴', label: '火星' },
+    { emoji: '🪐', label: '开普勒22b' },
+    { emoji: '🌑', label: '冥王星' },
+  ],
+  profession: [
+    { emoji: '🎨', label: '设计师' },
+    { emoji: '🖌️', label: '改稿艺术家' },
+    { emoji: '💻', label: '程序员' },
+    { emoji: '🐛', label: 'Bug驯服师' },
+    { emoji: '📊', label: '数据分析' },
+    { emoji: '✍️', label: '文案' },
+    { emoji: '🎓', label: '学生' },
+    { emoji: '📚', label: '全日制生活家' },
+    { emoji: '💼', label: '产品经理' },
+    { emoji: '🎬', label: '影视民工' },
+    { emoji: '🌈', label: '斜杠青年' },
+    { emoji: '🏖️', label: '数字游民' },
+    { emoji: '🤫', label: '保密' },
+  ],
+};
+
+// ===== Sweet Heart Poster-style Back Generation =====
+
+function cityVibe(city) {
+  const map = {
+    '上海': { emoji: '🏙️', tag: '魔都探险家', desc: '在梧桐区找一间有阳光的房间' },
+    '魔都': { emoji: '🌆', tag: '魔都探险家', desc: '在梧桐区找一间有阳光的房间' },
+    '北京': { emoji: '🏯', tag: '帝都青年', desc: '二环里也想有个小院晒太阳' },
+    '帝都': { emoji: '🏛️', tag: '帝都青年', desc: '二环里也想有个小院晒太阳' },
+    '深圳': { emoji: '🌊', tag: '湾区靓仔', desc: '搞钱之余也想好好生活' },
+    '广州': { emoji: '🏮', tag: '食在广州', desc: '茶楼和出租屋之间只差一个地铁站' },
+    '杭州': { emoji: '🌺', tag: '西湖区法师', desc: '在互联网和山水之间反复横跳' },
+    '熊猫故乡': { emoji: '🐼', tag: '巴适代言人', desc: '没有什么是一顿火锅解决不了的' },
+    '成都': { emoji: '🐼', tag: '巴适代言人', desc: '没有什么是一顿火锅解决不了的' },
+    '长沙': { emoji: '🌶️', tag: '星城辣妹', desc: '茶颜悦色和出租屋必须步行可达' },
+    '厦门': { emoji: '⛵', tag: '海岛居民', desc: '吹着海风就不想上班了' },
+    '大理': { emoji: '🏔️', tag: '云漂', desc: '在苍山脚下租了个人间' },
+    '重庆': { emoji: '🌉', tag: '山城棒棒', desc: '爬坡上坎也是一种生活方式' },
+    '广西': { emoji: '🍜', tag: '螺蛳粉区居民', desc: '一碗粉就能续命' },
+    '湖南': { emoji: '🏞️', tag: '湘江漫游者', desc: '辣椒炒肉是乡愁的解药' },
+    '火星': { emoji: '🔴', tag: '火星移民', desc: '在红色荒漠上建了第一个地球站' },
+    '开普勒22b': { emoji: '🪐', tag: '开普勒居民', desc: '600光年外的家，通勤有点远' },
+    '冥王星': { emoji: '🌑', tag: '冥王星流浪者', desc: '被开除行星籍也无所谓' },
+    '半人马座α': { emoji: '⭐', tag: '三体来客', desc: '离地球最近的恒星系居民' },
+    '羊城': { emoji: '🏮', tag: '食在广州', desc: '茶楼和出租屋之间只差一个地铁站' },
+    '鹏城': { emoji: '🌊', tag: '湾区靓仔', desc: '搞钱之余也想好好生活' },
+    '星城': { emoji: '🌶️', tag: '星城辣妹', desc: '茶颜悦色和出租屋必须步行可达' },
+    '西湖': { emoji: '🌺', tag: '西湖区法师', desc: '在互联网和山水之间反复横跳' },
+    '鹭岛': { emoji: '⛵', tag: '海岛居民', desc: '吹着海风就不想上班了' },
+    '云漂': { emoji: '🏔️', tag: '云漂', desc: '在苍山脚下租了个人间' },
+    '8D魔幻城': { emoji: '🌉', tag: '山城棒棒', desc: '爬坡上坎也是一种生活方式' },
+    '螺蛳粉之乡': { emoji: '🍜', tag: '螺蛳粉区居民', desc: '一碗粉就能续命' },
+    '龙虾之都': { emoji: '🦞', tag: '盱眙来客', desc: '夏天的命是龙虾给的' },
+  };
+  return map[city] || { emoji: '🌍', tag: city + '居民', desc: '正在探索这座城市的每个角落' };
+}
+
+function profVibe(profession) {
+  const p = (profession || '').toLowerCase();
+  if (p.includes('设计')) return { emoji: '🎨', tag: '像素魔法师', desc: '甲方改了8版但依然热爱生活' };
+  if (p.includes('代码') || p.includes('程序') || p.includes('开发')) return { emoji: '💻', tag: 'Bug 驯服师', desc: '代码可以重构，生活不能' };
+  if (p.includes('数据')) return { emoji: '📊', tag: '表里如一', desc: 'Excel 里藏着另一个宇宙' };
+  if (p.includes('学生') || p.includes('读书')) return { emoji: '🎓', tag: '全日制生活家', desc: '毕设和房租，一个都不想面对' };
+  if (p.includes('文字') || p.includes('编辑') || p.includes('写')) return { emoji: '✍️', tag: '文字游民', desc: '用句子换房租' };
+  if (p.includes('创作') || p.includes('艺术')) return { emoji: '🎬', tag: '灵感猎人', desc: '在出租屋里拍出了第一个短片' };
+  if (p.includes('斜杠')) return { emoji: '🌈', tag: '人生多线程', desc: '白天打工晚上做梦，周末才是本体' };
+  if (p.includes('游民') || p.includes('自由')) return { emoji: '🏖️', tag: '数字游民', desc: 'WiFi 在哪里家就在哪里' };
+  return { emoji: '💼', tag: '都市打工人', desc: '用工资的三分之一换一个安心角落' };
+}
+
+function deriveTraitsV2(vibe) {
+  const traits = [];
+  const v = (vibe || '').toLowerCase();
+  const tags = (userData.tags || []).join(' ').toLowerCase();
+  const all = v + ' ' + tags; // check both vibe text and selected tags
+
+  // 社交
+  if (all.includes('e人') || all.includes('欢迎滴滴') || all.includes('约饭') || all.includes('游戏搭子') || all.includes('聚会'))
+    traits.push({ emoji: '🥳', name: 'E人', desc: '欢迎滴滴，一起约饭' });
+  else if (all.includes('i人') || all.includes('独处') || all.includes('社恐') || all.includes('边界'))
+    traits.push({ emoji: '🏠', name: 'I人', desc: '喜欢独处，边界清晰' });
+  else if (all.includes('偶尔聚会') || all.includes('搭子'))
+    traits.push({ emoji: '🤝', name: '偶尔聚会', desc: '有分寸，偶尔可以热闹' });
+  else
+    traits.push({ emoji: '👋', name: '边界清晰', desc: '提前说声就好' });
+
+  // 清洁
+  if (all.includes('洁癖') || all.includes('干净'))
+    traits.push({ emoji: '✨', name: '洁癖级', desc: '公区用完必须恢复原样' });
+  else if (all.includes('乱') || all.includes('随缘') || all.includes('摆烂'))
+    traits.push({ emoji: '🧸', name: '随缘打扫', desc: '乱中有序，别太讲究' });
+  else
+    traits.push({ emoji: '🧹', name: '用完即收', desc: '用完收拾，公区必恢复' });
+
+  // 作息
+  if (all.includes('熬夜') || all.includes('深夜') || all.includes('夜猫') || all.includes('凌晨'))
+    traits.push({ emoji: '🌙', name: '熬夜星人', desc: '凌晨灵感最好' });
+  else if (all.includes('早睡') || all.includes('早起') || all.includes('晨型'))
+    traits.push({ emoji: '☀️', name: '晨型人', desc: '早睡早起' });
+  else if (all.includes('起床困难') || all.includes('赖床') || all.includes('起不来'))
+    traits.push({ emoji: '🛏️', name: '起床困难症', desc: '早上别找我' });
+  else if (all.includes('躺平') || all.includes('宅'))
+    traits.push({ emoji: '🛋️', name: '弹性作息', desc: '周末补觉是信仰' });
+  else
+    traits.push({ emoji: '⏰', name: '弹性作息', desc: '规律但不死板' });
+
+  // 空间
+  if (all.includes('书桌') || all.includes('办公') || all.includes('工作') || all.includes('设计'))
+    traits.push({ emoji: '💻', name: '书桌党', desc: '卧室要有书桌' });
+  else if (all.includes('下厨') || all.includes('做饭') || all.includes('烘焙') || all.includes('厨房'))
+    traits.push({ emoji: '🍳', name: '爱下厨', desc: '厨房要大' });
+  else if (all.includes('阳台') || all.includes('晒太阳'))
+    traits.push({ emoji: '🌿', name: '阳台', desc: '有个阳台就能活' });
+  else if (all.includes('大衣柜') || all.includes('收纳') || all.includes('衣服'))
+    traits.push({ emoji: '👗', name: '大衣柜', desc: '储物空间是刚需' });
+  else if (all.includes('聚会') || all.includes('朋友') || all.includes('热闹'))
+    traits.push({ emoji: '🎉', name: '聚会', desc: '客厅要够大' });
+  else if (all.includes('工作室') || all.includes('创作') || all.includes('画画'))
+    traits.push({ emoji: '🎨', name: '工作室', desc: '需要一个创作空间' });
+  else if (all.includes('宽敞') || all.includes('大'))
+    traits.push({ emoji: '🏠', name: '宽敞', desc: '空间越大越好' });
+  else
+    traits.push({ emoji: '🏠', name: '够用就好', desc: '一个舒服的角落就是家' });
+
+  // 宠物：支持多匹配
+  var petParts = [];
+  if (all.includes('猫') || all.includes('主子') || all.includes('喵')) petParts.push('猫');
+  if (all.includes('狗') || all.includes('汪')) petParts.push('狗');
+  if (all.includes('鹦鹉') || all.includes('鸟')) petParts.push('鹦鹉');
+  if (all.includes('爬宠') || all.includes('蜥蜴') || all.includes('蛇') || all.includes('乌龟')) petParts.push('爬宠');
+  if (petParts.length > 0) {
+    traits.push({ emoji: '🐾', name: '有' + petParts.join('+'), desc: petParts.join('和') + '都是家人' });
+  } else if (all.includes('过敏') || all.includes('怕') || all.includes('讨厌')) {
+    traits.push({ emoji: '🚫', name: '过敏不可', desc: '抱歉，宠物过敏' });
+  } else {
+    traits.push({ emoji: '🐾', name: '暂无但喜欢', desc: '不排斥别人家的' });
+  }
+
+  // 氛围
+  if (all.includes('老小区') || all.includes('烟火气'))
+    traits.push({ emoji: '🏚️', name: '烟火气', desc: '爱老小区的生活气息' });
+  else if (all.includes('阳光') || all.includes('朝南') || all.includes('明亮'))
+    traits.push({ emoji: '☀️', name: '阳光房', desc: '朝南、明亮' });
+  else if (all.includes('隔音') || all.includes('安静'))
+    traits.push({ emoji: '🤫', name: '隔音刚需', desc: '安静是第一优先级' });
+  else if (all.includes('高层') || all.includes('视野') || all.includes('落地窗'))
+    traits.push({ emoji: '🪟', name: '高层视野', desc: '窗户越大越好' });
+  else if (all.includes('小而温馨') || all.includes('小') || all.includes('温馨'))
+    traits.push({ emoji: '🕯️', name: '小而温馨', desc: '小但舒服' });
+  else if (all.includes('简单干净') || all.includes('简单') || all.includes('极简'))
+    traits.push({ emoji: '⬜', name: '简单干净', desc: '干净整洁就行' });
+  else if (all.includes('时尚') || all.includes('装修') || all.includes('设计') || all.includes('好看'))
+    traits.push({ emoji: '✨', name: '时尚', desc: '颜值即正义' });
+  else if (all.includes('青年社区') || all.includes('公寓') || all.includes('社区'))
+    traits.push({ emoji: '🏘️', name: '青年社区', desc: '要有社区感' });
+  else
+    traits.push({ emoji: '🕯️', name: '舒服就行', desc: '温馨但不做作' });
+
+  return traits.slice(0, 6);
+}
+
+async function renderCardBack() {
+  const cv = cityVibe(userData.city);
+  const pv = profVibe(userData.profession);
+  const traits = deriveTraitsV2(userData.vibe);
+
+  // Top bar: nickname
+  const nn = document.getElementById('bkNickname');
+  if (nn) nn.textContent = userData.name || '...';
+
+  // === Emoji zone: use cache or regenerate ===
+  const zone = document.getElementById('bkEmojiZone');
+  if (zone) {
+    var renderEmojiHTML = function(results) {
+      zone.innerHTML = results.map(function(r) {
+        return '<div class="back-emoji-el" style="' +
+          'left:' + r.x + '%;top:' + r.y + '%;' +
+          'font-size:' + r.fs + 'px;' +
+          'animation-delay:' + r.d + 's;' +
+          '">' + r.emoji + '</div>';
+      }).join('');
+    };
+
+    if (cachedEmojiResults) {
+      renderEmojiHTML(cachedEmojiResults);
+    } else {
+    var emojiPool = [];
+
+    // Try API for emoji generation
+    var apiEmojis = await callAIEmojis(userData.vibe + ' ' + (userData.tags || []).join(' '));
+    if (apiEmojis && apiEmojis.length > 5) {
+      // Use API-generated emojis, add city & profession for context
+      emojiPool = apiEmojis;
+      emojiPool.push(cv.emoji); emojiPool.push(pv.emoji);
+    } else {
+      // Fallback: local generation
+      for (let i = 0; i < 3; i++) { emojiPool.push(cv.emoji); emojiPool.push(pv.emoji); }
+      traits.forEach(t => { for (let i = 0; i < 2; i++) emojiPool.push(t.emoji); });
+      var decors = ['💫','⭐','✨','🌟','💿','🌸','🪴','🎧','☕','🍃','🔮','🪐','💛','🧡','💚','🎭','🌻','🍀'];
+      decors.forEach(function(d) { emojiPool.push(d); });
+    }
+
+    // Shuffle and pick 25-35 emojis
+    var shuffled = emojiPool.sort(function() { return Math.random() - 0.5; });
+    var count = Math.min(25 + Math.floor(Math.random() * 12), shuffled.length);
+    var selected = shuffled.slice(0, count);
+
+    // Build items with varying sizes
+    var items = selected.map(function(e) { return {
+      emoji: e,
+      fs: 10 + Math.random() * 28,
+      w: 0, h: 0
+    }; });
+
+    // Estimate rendered size in % (emoji roughly square)
+    items.forEach(it => {
+      it.w = it.fs * 0.28; // % of zone
+      it.h = it.fs * 0.30;
+    });
+
+    // Collision-free placement
+    const placed = [];
+    const results = [];
+    items.forEach((it, idx) => {
+      let bx = 0, by = 0, ok = false;
+      for (let a = 0; a < 40; a++) {
+        const x = 3 + Math.random() * (94 - it.w);
+        const y = 3 + Math.random() * (94 - it.h);
+        let clash = false;
+        for (const p of placed) {
+          if (x < p.x + p.w && x + it.w > p.x && y < p.y + p.h && y + it.h > p.y) { clash = true; break; }
+        }
+        if (!clash) { bx = x; by = y; ok = true; break; }
+      }
+      if (ok) {
+        placed.push({ x: bx, y: by, w: it.w, h: it.h });
+        results.push({
+          emoji: it.emoji, fs: it.fs,
+          x: (bx + it.w / 2).toFixed(1),
+          y: (by + it.h / 2).toFixed(1),
+          d: idx * 0.02
+        });
+      }
+    });
+
+      cachedEmojiResults = results;
+      renderEmojiHTML(results);
+    }
+  }
+
+  // === Trait rows: casual tone ===
+  const tr = document.getElementById('bkTraits');
+  if (tr) {
+    tr.innerHTML = traits.map(t =>
+      '<div class="back-trait-row">' +
+      '<span class="btr-emoji">' + t.emoji + '</span>' +
+      '<span class="btr-cat">' + t.name + '</span>' +
+      '<span class="btr-desc">' + t.desc + '</span>' +
+      '</div>'
+    ).join('');
+  }
+}
+
+// ===== DOM refs =====
+const cardContainer = document.getElementById('cardContainer');
+const cardName = document.getElementById('cardName');
+const cardMeta = document.getElementById('cardMeta');
+const cardIntro = document.getElementById('cardIntro');
+const inputArea = document.getElementById('inputArea');
+
+// ===== Render functions =====
+function updateAvatarDisplay() {
+  const ac = document.getElementById('avatarCircle');
+  if (!ac || !userData.avatar) return;
+  if (userData.avatar.startsWith('emoji:')) {
+    ac.innerHTML = '<span style="font-size:28px;">' + userData.avatar.slice(6) + '</span>';
+    ac.style.background = '#DCDCDC';
+  } else {
+    ac.innerHTML = '<img src="' + userData.avatar + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+    ac.style.background = 'none';
+  }
+}
+
+function showPhotoAdjuster(dataUrl) {
+  // Replace input area with a photo adjustment UI (drag + zoom)
+  inputArea.innerHTML = [
+    '<div style="text-align:center;margin-bottom:6px;">',
+    '<span style="font-size:11px;color:var(--text-light);">拖拽移动 + 缩放调整</span>',
+    '</div>',
+    '<div style="display:flex;justify-content:center;align-items:center;">',
+    '<div id="cropBox" style="width:100px;height:100px;border-radius:50%;overflow:hidden;border:2px solid var(--teal);position:relative;cursor:grab;">',
+    '<img id="cropImg" src="' + dataUrl + '" style="position:absolute;left:50%;top:50%;width:120%;transform:translate(-50%,-50%);user-select:none;pointer-events:none;">',
+    '</div>',
+    '</div>',
+    '<div style="display:flex;justify-content:center;gap:4px;margin-top:6px;">',
+    '<button class="btn btn-secondary" id="btnZoomOut" style="font-size:10px;padding:4px 10px;">&#x2795; 放大</button>',
+    '<button class="btn btn-secondary" id="btnZoomIn" style="font-size:10px;padding:4px 10px;">&#x2796; 缩小</button>',
+    '</div>',
+    '<div style="text-align:center;margin-top:8px;">',
+    '<button class="btn btn-primary" id="btnConfirmPhoto" style="padding:8px 24px;font-size:12px;">&#x2714; 确定</button>',
+    '</div>'
+  ].join('');
+
+  var cropImg = document.getElementById('cropImg');
+  var cropBox = document.getElementById('cropBox');
+  var scale = 1;
+  var offX = 0, offY = 0;
+  var dragging = false, sX, sY, sOX, sOY;
+
+  var render = function() {
+    cropImg.style.transform = 'translate(calc(-50% + ' + offX + 'px), calc(-50% + ' + offY + 'px)) scale(' + scale + ')';
+  };
+
+  document.getElementById('btnZoomOut')?.addEventListener('click', function() {
+    scale = Math.min(scale + 0.15, 3); render();
+  });
+  document.getElementById('btnZoomIn')?.addEventListener('click', function() {
+    scale = Math.max(scale - 0.15, 0.5); render();
+  });
+
+  var onStart = function(cx, cy) {
+    dragging = true; sX = cx; sY = cy; sOX = offX; sOY = offY;
+    cropBox.style.cursor = 'grabbing';
+  };
+  var onMove = function(cx, cy) {
+    if (!dragging) return;
+    offX = sOX + (cx - sX); offY = sOY + (cy - sY);
+    render();
+  };
+  var onUp = function() { dragging = false; cropBox.style.cursor = 'grab'; };
+
+  cropBox.addEventListener('mousedown', function(e) { onStart(e.clientX, e.clientY); e.preventDefault(); });
+  document.addEventListener('mousemove', function(e) { onMove(e.clientX, e.clientY); });
+  document.addEventListener('mouseup', onUp);
+
+  cropBox.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) { onStart(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 1) { onMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('touchend', onUp);
+
+  // Use pointer-events:none on img so drag events go to cropBox
+  document.getElementById('btnConfirmPhoto')?.addEventListener('click', function() {
+    userData.avatar = dataUrl;
+    updateAvatarDisplay();
+    renderInputArea();
+  });
+}
+
+function generateBio(vibe) {
+  if (!vibe || vibe.trim().length < 3) return '';
+  const v = vibe.trim();
+  const keywords = [];
+  if (v.includes('阳光')) keywords.push('被阳光叫醒');
+  if (v.includes('安静') || v.includes('独处')) keywords.push('独处充电');
+  if (v.includes('猫')) keywords.push('养猫');
+  if (v.includes('狗')) keywords.push('养狗');
+  if (v.includes('躺平')) keywords.push('下班躺平');
+  if (v.includes('深夜') || v.includes('夜猫') || v.includes('熬夜')) keywords.push('深夜主场');
+  if (v.includes('咖啡')) keywords.push('咖啡续命');
+  if (v.includes('厨房') || v.includes('做饭') || v.includes('烟火气')) keywords.push('偶尔下厨');
+  if (v.includes('书桌') || v.includes('设计') || v.includes('工作')) keywords.push('书桌宇宙');
+  if (v.includes('社交') || v.includes('朋友') || v.includes('聚会')) keywords.push('喜欢热闹');
+  if (v.includes('干净') || v.includes('收拾')) keywords.push('干净整洁');
+  if (keywords.length === 0) return v.length > 18 ? v.slice(0, 18) + '...' : v;
+  return keywords.slice(0, 3).join('，');
+}
+
+// ===== Render functions =====
+function renderCardFront() {
+  if (userData.name) {
+    cardName.innerHTML = userData.name;
+  } else {
+    cardName.innerHTML = '<span class="placeholder">你的昵称</span>';
+  }
+
+  const metaParts = [];
+  if (userData.age) {
+    const ageText = /^\d+$/.test(userData.age) ? userData.age + '岁' : userData.age;
+    metaParts.push(ageText);
+  }
+  if (userData.profession) metaParts.push(userData.profession);
+  if (userData.city) metaParts.push(userData.city);
+  if (metaParts.length > 0) {
+    cardMeta.textContent = metaParts.join(' · ');
+  } else {
+    cardMeta.innerHTML = '<span class="placeholder">年龄 · 职业 · 地点</span>';
+  }
+
+  if (userData.vibe) {
+    cardIntro.textContent = userData.vibe;
+    cardIntro.classList.remove('empty');
+  } else {
+    cardIntro.textContent = '用一句话描述你理想的生活状态...';
+    cardIntro.classList.add('empty');
+  }
+}
+
+function updateAll() {
+  renderCardFront();
+  if (userData.vibe && userData.vibe.trim().length > 2) {
+    renderCardBack();
+  }
+}
+
+// ===== Flip card =====
+cardContainer.addEventListener('click', function(e) {
+  // Don't flip if clicking on input-like areas or if step < 3
+  if (currentStep < 3) return;
+  cardFlipped = !cardFlipped;
+  if (cardFlipped) {
+    cardContainer.classList.add('flipped');
+  } else {
+    cardContainer.classList.remove('flipped');
+  }
+  updateAll();
+});
+
+// ===== Step management =====
+function setStep(step) {
+  currentStep = step;
+  if (step !== 1) subStep = 0;
+  document.querySelectorAll('.progress-step').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i < step - 1) el.classList.add('done');
+    if (i === step - 1) el.classList.add('active');
+  });
+  document.querySelectorAll('.progress-label').forEach((el, i) => {
+    el.classList.remove('active');
+    if (i === step - 1) el.classList.add('active');
+  });
+  document.querySelectorAll('.step-explain').forEach((el, i) => {
+    el.classList.remove('active');
+    if (i === step - 1) el.classList.add('active');
+  });
+  if (step < 3 && cardFlipped) {
+    cardFlipped = false;
+    cardContainer.classList.remove('flipped');
+  }
+  renderInputArea();
+  updateAll();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderStep1QA() {
+  const questions = [
+    { key: 'avatar', q: '选一张代表你的照片吧', subtitle: '', field: 'avatar', type: 'photo' },
+    { key: 'nickname', q: '别人都怎么叫你？', subtitle: '', field: 'name' },
+    { key: 'age', q: '你的灵魂几岁了？', subtitle: '', field: 'age', type: 'input' },
+    { key: 'city', q: '你从哪里来？', subtitle: '', field: 'city' },
+    { key: 'profession', q: '你在地球的身份是？', subtitle: '', field: 'profession' },
+  ];
+
+  if (subStep === 0) {
+    inputArea.innerHTML = [
+      '<div style="text-align:center;padding:8px 0;">',
+      '<div style="font-size:28px;margin-bottom:8px;">&#x1F3E0;</div>',
+      '<div class="step-title" style="font-size:15px;text-align:center;">欢迎入住 Wellcee</div>',
+      '<div class="step-subtitle" style="text-align:center;margin-top:2px;">来打造你的个人名片吧！回答几个小问题就好</div>',
+      '<button class="btn btn-primary" id="btnWelcome" style="margin-top:16px;padding:10px 32px;font-size:13px;">&#x2728; 开始</button>',
+      '</div>'
+    ].join('');
+    document.getElementById('btnWelcome')?.addEventListener('click', () => {
+      subStep = 1;
+      renderInputArea();
+    });
+    return;
+  }
+
+  const idx = subStep - 1;
+  if (idx >= questions.length) {
+    inputArea.innerHTML = [
+      '<div style="text-align:center;padding:8px 0;">',
+      '<div style="font-size:24px;margin-bottom:4px;">&#x1F389;</div>',
+      '<div class="step-title" style="text-align:center;">基本信息搞定！</div>',
+      '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;">',
+      '<button class="btn btn-secondary" id="btnBackDone" style="padding:10px 20px;font-size:12px;">\u2190 回到上一题</button>',
+      '<button class="btn btn-primary" id="btnNext1" style="padding:10px 28px;font-size:12px;">下一步</button>',
+      '</div>',
+      '</div>'
+    ].join('');
+    document.getElementById('btnNext1')?.addEventListener('click', () => setStep(2));
+    document.getElementById('btnBackDone')?.addEventListener('click', () => {
+      subStep--;
+      renderInputArea();
+    });
+    return;
+  }
+
+  const q = questions[idx];
+  const opts = presets[q.key] || [];
+  const currentVal = userData[q.field] || '';
+
+  // Age: special case - free input only, no presets
+  if (q.type === 'input') {
+    var hasAgeVal = !!userData[q.field];
+
+    inputArea.innerHTML = [
+      '<div style="text-align:center;margin-bottom:4px;">',
+      '<span style="font-size:11px;color:var(--text-light);">' + subStep + ' / ' + questions.length + '</span>',
+      '</div>',
+      '<div class="step-title" style="text-align:center;font-size:15px;">' + q.q + '</div>',
+      '<div class="step-subtitle" style="text-align:center;">' + q.subtitle + '</div>',
+      '<div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;">',
+      '<input type="text" class="custom-input" id="customVal" value="' + escHtml(currentVal) +
+      '" placeholder="输入数字，比如 28" maxlength="3" style="width:100px;text-align:center;border:1.5px solid #E0E8E8;border-radius:8px;padding:8px 12px;font-size:16px;outline:none;font-family:inherit;">',
+      '</div>',
+      '<div style="text-align:center;margin-top:8px;">',
+      '<button class="preset-chip" id="btnSecret">&#x1F47B; 保密</button>',
+      '</div>',
+      '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;">',
+      (subStep > 1 ? '<button class="btn btn-secondary" id="btnBack" style="padding:8px 16px;font-size:12px;">\u2190 回到上一题</button>' : ''),
+      '<button class="btn btn-primary" id="btnNext" style="display:' + (hasAgeVal ? 'inline-block' : 'none') + ';padding:8px 20px;font-size:12px;">下一步</button>',
+      '<button class="btn btn-secondary" id="btnSkip" style="display:' + (hasAgeVal ? 'none' : 'inline-block') + ';padding:8px 20px;font-size:12px;">跳过</button>',
+      '</div>'
+    ].join('');
+
+    function showNextBtn2() {
+      var nb = document.getElementById('btnNext');
+      var sb = document.getElementById('btnSkip');
+      if (nb) nb.style.display = 'inline-block';
+      if (sb) sb.style.display = 'none';
+    }
+
+    document.getElementById('btnNext')?.addEventListener('click', function() { subStep++; renderInputArea(); });
+    document.getElementById('btnBack')?.addEventListener('click', function() { subStep--; renderInputArea(); });
+    document.getElementById('btnSkip')?.addEventListener('click', function() { subStep++; renderInputArea(); });
+
+    const ageCustom = document.getElementById('customVal');
+    ageCustom?.addEventListener('input', function() {
+      userData[q.field] = this.value.trim();
+      updateAll();
+      showNextBtn2();
+    });
+    ageCustom?.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { subStep++; renderInputArea(); }
+    });
+    ageCustom?.focus();
+
+    document.getElementById('btnSecret')?.addEventListener('click', function() {
+      userData[q.field] = '保密';
+      updateAll();
+      showNextBtn2();
+      var cv = document.getElementById('customVal');
+      if (cv) cv.value = '保密';
+    });
+
+    if (subStep > 1) {
+    return;
+    }
+
+    return;
+  }
+
+  // Photo: special case - upload or emoji picker
+  if (q.type === 'photo') {
+    var selectedEmoji = (userData.avatar && userData.avatar.startsWith('emoji:')) ? userData.avatar.slice(6) : '';
+    var hasAvatar = !!userData.avatar;
+
+    inputArea.innerHTML = [
+      '<div style="text-align:center;margin-bottom:4px;">',
+      '<span style="font-size:11px;color:var(--text-light);">' + subStep + ' / ' + questions.length + '</span>',
+      '</div>',
+      '<div class="step-title" style="text-align:center;font-size:15px;">' + q.q + '</div>',
+      '<div class="step-subtitle" style="text-align:center;">' + q.subtitle + '</div>',
+      '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap;">',
+      '<label style="cursor:pointer;padding:8px 16px;border:1.5px dashed #D0D8D8;border-radius:10px;font-size:11px;color:var(--text-light);display:flex;align-items:center;gap:4px;" id="uploadLabel">',
+      '&#x1F4F7; 上传照片<input type="file" id="fileInput" accept="image/*" style="display:none;"></label>',
+      '</div>',
+      '<div style="text-align:center;margin-top:6px;font-size:10px;color:var(--text-light);">或选一个emoji</div>',
+      '<div class="preset-grid" id="emojiGrid" style="margin-top:4px;">',
+      ['😊','😎','🐱','🐶','🌸','🌟','🎨','💻','🌈','🦊','🐼','🦄','🤖','👻','🎭','🌻'].map(function(e) {
+        var sel = (e === selectedEmoji) ? ' selected' : '';
+        return '<button class="preset-chip' + sel + '" data-emoji="' + e + '" style="font-size:18px;padding:6px 10px;">' + e + '</button>';
+      }).join(''),
+      '</div>',
+      '<div style="text-align:center;margin-top:8px;">',
+      '<button class="btn btn-primary" id="btnNextPhoto" style="display:' + (hasAvatar ? 'inline-block' : 'none') + ';padding:8px 24px;font-size:12px;">下一步 &#8594;</button>',
+      '</div>'
+    ].join('');
+
+    // File upload - show adjustment UI
+    document.getElementById('fileInput')?.addEventListener('change', function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        showPhotoAdjuster(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Emoji picker - just select, don't advance
+    document.querySelectorAll('#emojiGrid .preset-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('#emojiGrid .preset-chip').forEach(function(c) { c.classList.remove('selected'); });
+        this.classList.add('selected');
+        userData.avatar = 'emoji:' + this.dataset.emoji;
+        updateAvatarDisplay();
+        var btn = document.getElementById('btnNextPhoto');
+        if (btn) btn.style.display = 'inline-block';
+      });
+    });
+
+    // Next button
+    document.getElementById('btnNextPhoto')?.addEventListener('click', function() {
+      subStep++;
+      renderInputArea();
+    });
+
+    return;
+  }
+
+  // Normal preset-based question
+  var isNickname = (q.field === 'name');
+  var hasValue = !!currentVal;
+  var showNext = (isNickname || hasValue);
+
+  var presetHTML = opts.map(function(opt) {
+    var isSelected = (currentVal === opt.label);
+    return '<button class="preset-chip' + (isSelected ? ' selected' : '') +
+      '" data-label="' + escAttr(opt.label) + '">' +
+      (opt.emoji ? '<span class="preset-emoji">' + opt.emoji + '</span>' : '') + opt.label + '</button>';
+  }).join('');
+
+  inputArea.innerHTML = [
+    '<div style="text-align:center;margin-bottom:4px;">',
+    '<span style="font-size:11px;color:var(--text-light);">' + subStep + ' / ' + questions.length + '</span>',
+    '</div>',
+    '<div class="step-title" style="text-align:center;font-size:15px;">' + q.q + '</div>',
+    '<div class="step-subtitle" style="text-align:center;">' + q.subtitle + '</div>',
+    '<div class="preset-grid" id="presetGrid">' + presetHTML + '</div>',
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:2px;justify-content:center;">',
+    '<span style="font-size:10px;color:var(--text-light);white-space:nowrap;">或自己写：</span>',
+    '<input type="text" class="custom-input" id="customVal" value="' + escHtml(currentVal) +
+    '" placeholder="自由发挥..." maxlength="15" style="width:140px;border:1.5px solid #E0E8E8;border-radius:8px;padding:7px 10px;font-size:12px;outline:none;font-family:inherit;">',
+    '</div>',
+    '<div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;">',
+    (subStep > 1 ? '<button class="btn btn-secondary" id="btnBack" style="padding:8px 16px;font-size:12px;">\u2190 回到上一题</button>' : ''),
+    '<button class="btn btn-primary" id="btnNext" style="display:' + (showNext ? 'inline-block' : 'none') + ';padding:8px 20px;font-size:12px;">下一步</button>',
+    '<button class="btn btn-secondary" id="btnSkip" style="display:' + (showNext ? 'none' : 'inline-block') + ';padding:8px 20px;font-size:12px;">跳过</button>',
+    '</div>'
+  ].join('');
+
+  function showNextBtn() {
+    var nb = document.getElementById('btnNext');
+    var sb = document.getElementById('btnSkip');
+    if (nb) nb.style.display = 'inline-block';
+    if (sb) sb.style.display = 'none';
+  }
+
+  document.getElementById('btnBack')?.addEventListener('click', function() { subStep--; renderInputArea(); });
+
+  // Preset chip click
+  document.querySelectorAll('#presetGrid .preset-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var label = this.dataset.label;
+      document.querySelectorAll('#presetGrid .preset-chip').forEach(function(c) { c.classList.remove('selected'); });
+      this.classList.add('selected');
+      var cv = document.getElementById('customVal');
+      if (cv) cv.value = '';
+      userData[q.field] = label;
+      updateAll();
+      showNextBtn();
+      // Nickname needs manual next click; others used to auto-advance, now also need manual
+    });
+  });
+
+  // Custom input
+  var normCustom = document.getElementById('customVal');
+  normCustom?.addEventListener('input', function() {
+    if (this.value.trim()) {
+      document.querySelectorAll('#presetGrid .preset-chip').forEach(function(c) { c.classList.remove('selected'); });
+      userData[q.field] = this.value.trim();
+      updateAll();
+      showNextBtn();
+    }
+  });
+  normCustom?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) { subStep++; renderInputArea(); }
+  });
+
+  // Next button
+  document.getElementById('btnNext')?.addEventListener('click', function() { subStep++; renderInputArea(); });
+
+  // Skip button
+  document.getElementById('btnSkip')?.addEventListener('click', function() { subStep++; renderInputArea(); });
+
+}
+
+function renderInputArea() {
+  if (currentStep === 1) {
+    renderStep1QA();
+  }
+
+  else if (currentStep === 2) {
+    inputArea.innerHTML = `
+      <div class="step-title">💬 描述你理想的居住状态</div>
+      <div class="step-subtitle">用关键词或一段话描述，AI 帮你润色成宣言</div>
+      <div style="position:relative;">
+        <textarea class="vibe-input" id="inputVibe" placeholder="比如：老小区朝南的房间，周末被阳光叫醒..." style="height:80px;font-size:12px;padding-right:70px;">${escHtml(userData.vibe)}</textarea>
+        <button class="btn btn-secondary" id="btnPolish" style="position:absolute;right:6px;bottom:6px;font-size:10px;padding:4px 10px;border-radius:14px;">✨ AI润色</button>
+      </div>
+      <div style="font-size:10px;color:var(--text-light);margin-bottom:4px;">✨ 选择标签让AI帮你描绘理想生活</div>
+      <div class="tag-panel">
+        <div class="tag-sidebar" id="tagSidebar">
+          <div class="tag-cat active" data-cat="cat1">👋 社交</div>
+          <div class="tag-cat" data-cat="cat2">🧹 清洁</div>
+          <div class="tag-cat" data-cat="cat3">⏰ 作息</div>
+          <div class="tag-cat" data-cat="cat4">🏠 空间</div>
+          <div class="tag-cat" data-cat="cat5">🐾 宠物</div>
+          <div class="tag-cat" data-cat="cat6">🌙 氛围</div>
+        </div>
+        <div class="tag-content" id="tagContent">
+          <div class="tag-group" id="cat1">
+            <span class="keyword-bubble" data-word="E人">🥳 E人</span>
+            <span class="keyword-bubble" data-word="I人">🏠 I人</span>
+            <span class="keyword-bubble" data-word="边界清晰">🤝 边界清晰</span>
+            <span class="keyword-bubble" data-word="偶尔聚会">🎉 偶尔聚会</span>
+            <span class="keyword-bubble" data-word="社恐友好">🤫 社恐友好</span>
+            <span class="keyword-bubble" data-word="独处">🏠 喜欢独处</span>
+            <span class="keyword-bubble" data-word="约饭">🍜 一起约饭</span>
+            <span class="keyword-bubble" data-word="欢迎滴滴">📩 欢迎滴滴</span>
+            <span class="keyword-bubble" data-word="游戏搭子">🎮 游戏搭子</span>
+          </div>
+          <div class="tag-group hidden" id="cat2">
+            <span class="keyword-bubble" data-word="洁癖">✨ 洁癖级</span>
+            <span class="keyword-bubble" data-word="用完即收">🧹 用完即收</span>
+            <span class="keyword-bubble" data-word="随缘打扫">🧸 随缘打扫</span>
+            <span class="keyword-bubble" data-word="乱中有序">📦 乱中有序</span>
+            <span class="keyword-bubble" data-word="公区必恢复">🏠 公区必恢复</span>
+          </div>
+          <div class="tag-group hidden" id="cat3">
+            <span class="keyword-bubble" data-word="熬夜">🌙 熬夜星人</span>
+            <span class="keyword-bubble" data-word="晨型人">☀️ 晨型人</span>
+            <span class="keyword-bubble" data-word="弹性作息">⏰ 弹性作息</span>
+            <span class="keyword-bubble" data-word="周末补觉">🛏️ 周末补觉</span>
+            <span class="keyword-bubble" data-word="凌晨灵感">🌙 凌晨灵感</span>
+            <span class="keyword-bubble" data-word="早睡早起">☀️ 早睡早起</span>
+            <span class="keyword-bubble" data-word="起床困难">🛏️ 起床困难症</span>
+          </div>
+          <div class="tag-group hidden" id="cat4">
+            <span class="keyword-bubble" data-word="书桌">💻 书桌党</span>
+            <span class="keyword-bubble" data-word="下厨">🍳 爱下厨</span>
+            <span class="keyword-bubble" data-word="阳台">🌿 阳台</span>
+            <span class="keyword-bubble" data-word="宽敞">🏠 宽敞</span>
+            <span class="keyword-bubble" data-word="大衣柜">👗 大衣柜</span>
+            <span class="keyword-bubble" data-word="聚会">🎉 聚会</span>
+            <span class="keyword-bubble" data-word="工作室">🎨 工作室</span>
+          </div>
+          <div class="tag-group hidden" id="cat5">
+            <span class="keyword-bubble" data-word="猫">🐱 有猫</span>
+            <span class="keyword-bubble" data-word="狗">🐶 有狗</span>
+            <span class="keyword-bubble" data-word="暂无但喜欢">🐾 暂无但喜欢</span>
+            <span class="keyword-bubble" data-word="过敏">🚫 过敏不可</span>
+            <span class="keyword-bubble" data-word="鹦鹉">🦜 有鹦鹉</span>
+            <span class="keyword-bubble" data-word="爬宠">🦎 爬宠</span>
+          </div>
+          <div class="tag-group hidden" id="cat6">
+            <span class="keyword-bubble" data-word="烟火气">🏚️ 烟火气</span>
+            <span class="keyword-bubble" data-word="老小区">🏚️ 老小区</span>
+            <span class="keyword-bubble" data-word="阳光">☀️ 阳光房</span>
+            <span class="keyword-bubble" data-word="隔音">🤫 隔音刚需</span>
+            <span class="keyword-bubble" data-word="高层视野">🪟 高层视野</span>
+            <span class="keyword-bubble" data-word="小而温馨">🕯️ 小而温馨</span>
+            <span class="keyword-bubble" data-word="简单干净">⬜ 简单干净</span>
+            <span class="keyword-bubble" data-word="时尚">✨ 时尚</span>
+            <span class="keyword-bubble" data-word="青年社区">🏘️ 青年社区</span>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnBack2">← 上一步</button>
+        <button class="btn btn-primary" id="btnGen2" ${!userData.vibe ? 'disabled' : ''}>
+          ⚡ AI 生成名片
+        </button>
+      </div>
+    `;
+
+    // Bind events
+    const vibeEl = document.getElementById('inputVibe');
+    vibeEl?.addEventListener('input', function() {
+      userData.vibe = this.value;
+      const btn = document.getElementById('btnGen2');
+      if (btn) btn.disabled = !userData.vibe.trim();
+      updateAll();
+    });
+
+    // AI Polish button
+    document.getElementById('btnPolish')?.addEventListener('click', function() {
+      var raw = userData.vibe || '';
+      if (!raw.trim()) { alert('请先输入一些文字或选择标签'); return; }
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = '...';
+      callAIPolish(raw).then(function(result) {
+        if (result) {
+          userData.vibe = result;
+          var ta = document.getElementById('inputVibe');
+          if (ta) ta.value = result;
+          updateAll();
+          var genBtn = document.getElementById('btnGen2');
+          if (genBtn) genBtn.disabled = false;
+        }
+        btn.disabled = false;
+        btn.textContent = '✨ AI润色';
+      }).catch(function(err) {
+        alert('润色失败：' + err.message);
+        btn.disabled = false;
+        btn.textContent = '✨ AI润色';
+      });
+    });
+
+    // Sidebar category switching
+    document.querySelectorAll('.tag-cat').forEach(function(cat) {
+      cat.addEventListener('click', function() {
+        document.querySelectorAll('.tag-cat').forEach(function(c) { c.classList.remove('active'); });
+        document.querySelectorAll('.tag-group').forEach(function(g) { g.classList.add('hidden'); });
+        this.classList.add('active');
+        var group = document.getElementById(this.dataset.cat);
+        if (group) group.classList.remove('hidden');
+      });
+    });
+
+    document.querySelectorAll('.keyword-bubble').forEach(bubble => {
+      bubble.addEventListener('click', function() {
+        const word = this.dataset.word;
+        const ta = document.getElementById('inputVibe');
+        if (!ta) return;
+
+        if (this.classList.contains('selected')) {
+          this.classList.remove('selected');
+          ta.value = ta.value.replace(new RegExp(word, 'g'), '').replace(/\s+/g, ' ').trim();
+          userData.tags = userData.tags.filter(function(t) { return t !== word; });
+        } else {
+          this.classList.add('selected');
+          ta.value = ta.value ? ta.value + ' ' + word : word;
+          if (userData.tags.indexOf(word) === -1) userData.tags.push(word);
+        }
+        userData.vibe = ta.value;
+        updateAll();
+        const btn = document.getElementById('btnGen2');
+        if (btn) btn.disabled = !userData.vibe.trim();
+      });
+    });
+
+    document.getElementById('btnBack2')?.addEventListener('click', () => { subStep = 1; setStep(1); });
+    document.getElementById('btnGen2')?.addEventListener('click', () => {
+      // Simulate AI generation with loading
+      const btn = document.getElementById('btnGen2');
+      if (!btn) return;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span> AI 解析中...';
+
+      // Render back of card during "generation"
+      renderCardBack();
+
+      setTimeout(() => {
+        cardFlipped = true;
+        cardContainer.classList.add('flipped');
+        setStep(3);
+        updateExplanationForFlip();
+      }, 1800);
+    });
+  }
+
+  else if (currentStep === 3) {
+    inputArea.innerHTML = `
+      <div class="step-title" style="text-align:center;">🎉 名片已生成！</div>
+      <div class="step-subtitle" style="text-align:center;">点击卡片翻转查看背面</div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-secondary" id="btnBack3">← 修改</button>
+        <button class="btn btn-primary" id="btnSaveCard" style="font-size:10px;padding:6px 14px;">💾 保存名片</button>
+      </div>
+      <div style="text-align:center;margin-top:4px;">
+        <button class="btn btn-secondary" id="btnRefreshStickers" style="font-size:10px;padding:4px 12px;">🎲 换一版贴纸</button>
+      </div>
+    `;
+
+    document.getElementById('btnBack3')?.addEventListener('click', () => { cachedEmojiResults = null; setStep(2); });
+
+    // Refresh stickers button
+    document.getElementById('btnRefreshStickers')?.addEventListener('click', function() {
+      cachedEmojiResults = null;
+      renderCardBack();
+    });
+
+    // Save card button
+    document.getElementById('btnSaveCard')?.addEventListener('click', function() {
+      currentStep = 4;
+      renderInputArea();
+    });
+
+  }
+
+  else if (currentStep === 4) {
+    inputArea.innerHTML = `
+      <div style="text-align:center;padding:12px 0;">
+        <div style="font-size:36px;margin-bottom:8px;">🎉</div>
+        <div class="step-title" style="text-align:center;font-size:16px;">恭喜完成资料填写！</div>
+        <div class="step-subtitle" style="text-align:center;margin-top:4px;">你的个人名片已保存</div>
+      </div>
+    `;
+  }
+}
+
+function updateExplanationForFlip() {
+  // After generation, highlight step 3
+  document.querySelectorAll('.step-explain').forEach((el, i) => {
+    el.classList.remove('active');
+    if (i === 2) el.classList.add('active');
+  });
+}
+
+async function callAIEmojis(vibeText) {
+  var provider = document.getElementById('apiProvider').value;
+  var apiKey = document.getElementById('apiKey').value.trim();
+  var endpoint = document.getElementById('apiEndpoint').value.trim();
+  var statusEl = document.getElementById('apiStatus');
+
+  if (!apiKey) return null;
+
+  var systemPrompt = [
+    '你是一个 emoji 选择助手。根据用户描述的居住状态和生活氛围，返回 15-20 个相关 emoji。',
+    '规则：',
+    '- 包含用户文字中明确提到的元素对应的 emoji',
+    '- 根据上下文氛围适当扩展，但要合理：比如提到"熬夜"→🌙✨🌃，提到"咖啡"→☕🥐，提到"游戏"→🎮🎧，提到"隔音"→🎧🤫',
+    '- 包含氛围类装饰：💫⭐🌸🪴☕🍃',
+    '- 不要重复同一个 emoji',
+    '输出格式：纯 emoji 列表，空格分隔，不要任何文字。'
+  ].join('\n');
+
+  var url, model, headers;
+  if (provider === 'deepseek') {
+    url = endpoint || 'https://api.deepseek.com/chat/completions';
+    model = 'deepseek-chat';
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+  } else {
+    url = endpoint || 'https://api.openai.com/v1/chat/completions';
+    model = 'gpt-4o-mini';
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+  }
+
+  var response = await fetch(url, {
+    method: 'POST', headers: headers,
+    body: JSON.stringify({
+      model: model, temperature: 0.9, max_tokens: 100,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: '城市：' + (userData.city || '某城') + '，描述：' + vibeText }
+      ]
+    })
+  });
+
+  if (!response.ok) return null;
+  var data = await response.json();
+  var raw = data.choices[0].message.content.trim();
+  var emojis = raw.match(/[\u{1F000}-\u{1FFFF}]|[\u{2600}-\u{27BF}]|[\u{2B50}]|[\u{2700}-\u{27BF}]|[\u{FE00}-\u{FEFF}]/gu) || [];
+  return emojis;
+}
+
+async function callAIPolish(rawText) {
+  var provider = document.getElementById('apiProvider').value;
+  var apiKey = document.getElementById('apiKey').value.trim();
+  var endpoint = document.getElementById('apiEndpoint').value.trim();
+  var statusEl = document.getElementById('apiStatus');
+
+  if (!apiKey) throw new Error('请先在右侧面板输入 API Key');
+
+  // Build system prompt with constraints
+  var systemPrompt = [
+    '你是年轻人理想居住生活文案润色助手。',
+    '根据用户输入的关键词或零散描述，生成50字以内的文案，纯描绘个人向往的居家生活画面与感受，不提规则、不提要求、不针对任何人。',
+    '',
+    '【核心规则】',
+    '1. 所有居住维度完全平等，根据输入内容自然融合；关键词过多时，挑选3-4个最有画面感的点展开',
+    '2. 清洁类词汇仅做隐性背景感受，不提打扫、收拾、归位、保持等动作类表述，不单独作为核心内容',
+    '3. 禁止自我介绍、禁止贴性格标签、禁止向他人喊话招募、禁止向假想的室友解释或保证',
+    '4. 禁止直接堆砌原关键词，全部转化为生活化的感受与画面；但不要刻意替换日常词汇，打游戏就是打游戏，不要硬凹成"团战"之类',
+    '5. 描绘向往的画面，不描述"已经发生的生活"，不编造过去时故事',
+    '6. 40-50字，超了就删掉最次要的那句。不要因为怕超字数而把句子压缩得生硬',
+    '',
+    '【转化参考】',
+    '- 社交类：落脚在相处的松弛感，如「边界清晰」→ 拥有完全不被打扰的独处时光',
+    '- 作息类：落脚在自在的日常节奏，如「熬夜星人」→ 深夜也能安心窝在自己的小空间',
+    '- 空间类：落脚在使用的满足感，如「书桌党」→ 有专属书桌角落，安静做事很安心',
+    '- 宠物类：落脚在陪伴的柔软感，如「有猫」→ 小猫蜷在身边，日常软乎乎的',
+    '- 氛围类：落脚在环境的包裹感，如「阳光房」→ 阳光落满房间，日子裹着暖意',
+    '- 清洁类：仅融成环境感受，如「清爽舒展」「整洁舒服」，不出现动作描述',
+    '',
+    '【语气要求】',
+    '第一人称，松弛柔软，像在心里默默描绘自己理想的家。',
+    '输出直接给文案，无引号、无前缀、无额外解释。'
+  ].join('\n');
+
+  // Determine endpoint and model
+  var url, model, headers;
+  if (provider === 'deepseek') {
+    url = endpoint || 'https://api.deepseek.com/chat/completions';
+    model = 'deepseek-chat';
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+  } else if (provider === 'openai') {
+    url = endpoint || 'https://api.openai.com/v1/chat/completions';
+    model = 'gpt-4o-mini';
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+  } else {
+    url = endpoint || 'https://api.openai.com/v1/chat/completions';
+    model = 'gpt-4o-mini';
+    headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+  }
+
+  if (statusEl) statusEl.textContent = '⏳ 调用中...';
+
+  var response = await fetch(url, {
+    method: 'POST',
+    headers: headers,
+    body: JSON.stringify({
+      model: model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: rawText }
+      ],
+      temperature: 0.8,
+      max_tokens: 80
+    })
+  });
+
+  if (!response.ok) {
+    var errText = await response.text();
+    if (statusEl) statusEl.textContent = '❌ API 错误';
+    throw new Error('API 返回 ' + response.status + ': ' + errText.slice(0, 100));
+  }
+
+  var data = await response.json();
+  if (statusEl) statusEl.textContent = '✅ 润色完成';
+  var raw = data.choices[0].message.content.trim();
+  // If too long, ask AI to shorten it
+  var retries = 0;
+  while (raw.length > 50 && retries < 2) {
+    retries++;
+    var shortResponse = await fetch(url, {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({
+        model: model, temperature: 0.7, max_tokens: 80,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: rawText },
+          { role: 'assistant', content: raw },
+          { role: 'user', content: '上面这段超过了50字，请精简到50字以内，保留核心画面感。' }
+        ]
+      })
+    });
+    if (!shortResponse.ok) break;
+    var shortData = await shortResponse.json();
+    raw = shortData.choices[0].message.content.trim();
+  }
+  return raw;
+}
+
+// ===== Initialize =====
+(function init() {
+  console.log('%c 柏和君 · 个人资料填写优化 应聘作品 %c 保留所有权利 ',
+    'background:#5FA8A8;color:#fff;padding:4px 8px;border-radius:4px 0 0 4px;',
+    'background:#E8F4F4;color:#2C3E3E;padding:4px 8px;border-radius:0 4px 4px 0;');
+  try {
+    // API config toggle
+    document.getElementById('btnApiToggle').onclick = function() {
+      var cfg = document.getElementById('apiConfig');
+      cfg.style.display = cfg.style.display === 'none' ? 'block' : 'none';
+    };
+    document.getElementById('btnApiSave').onclick = function() {
+      var s = document.getElementById('apiStatus');
+      if (s) { s.textContent = '✅ 已保存'; setTimeout(function() { s.textContent = ''; }, 2000); }
+      document.getElementById('apiConfig').style.display = 'none';
+    };
+
+    var ia = document.getElementById('inputArea');
+    if (!ia) return;
+    ia.innerHTML = '<div style="text-align:center;padding:12px 0;"><div style="font-size:28px;margin-bottom:6px;">🏠</div><div class="step-title" style="font-size:15px;text-align:center;">欢迎入住 Wellcee</div><div class="step-subtitle" style="text-align:center;margin-top:2px;">来打造你的个人名片吧</div><button class="btn btn-primary" id="btnGo" style="margin-top:14px;padding:10px 32px;font-size:13px;">✨ 开始</button></div>';
+    document.getElementById('btnGo').onclick = function() {
+      subStep = 1;
+      currentStep = 1;
+      renderInputArea();
+      renderCardFront();
+    };
+    renderCardFront();
+  } catch(e) { ia.innerHTML = 'Error: ' + e.message; }
+})();
+</script>
+
+</body>
+<div style="position:fixed;bottom:10px;right:16px;font-size:13px;color:#B0C0C0;pointer-events:none;z-index:999;letter-spacing:1px;">柏和君 · 应聘作品</div>
+</html>
